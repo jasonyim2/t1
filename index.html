@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌈 알록달록 구구단 놀이터! 🎈</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 배경에 둥둥 떠다니는 장식 비누방울 -->
+  <div class="background-decorations">
+    <div class="bubble" style="width: 80px; height: 80px; left: 10%; animation-delay: 0s; animation-duration: 15s;"></div>
+    <div class="bubble" style="width: 120px; height: 120px; left: 25%; animation-delay: 2s; animation-duration: 18s;"></div>
+    <div class="bubble" style="width: 60px; height: 60px; left: 50%; animation-delay: 1s; animation-duration: 12s;"></div>
+    <div class="bubble" style="width: 100px; height: 100px; left: 75%; animation-delay: 4s; animation-duration: 20s;"></div>
+    <div class="bubble" style="width: 70px; height: 70px; left: 90%; animation-delay: 6s; animation-duration: 14s;"></div>
+  </div>
+
+  <!-- 파티클 효과용 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <header>
+      <div class="title-container" id="btn-logo">
+        <h1 class="main-title">🌈 구구단 놀이터!</h1>
+      </div>
+      <p class="subtitle">구구랑 같이 재미있는 곱셈 놀이를 하자! 🎈</p>
+    </header>
+
+    <!-- 컨트롤 패널 -->
+    <div class="controls">
+      <div class="mode-buttons">
+        <button id="btn-mode-learn" class="btn btn-yellow">🎒 구구단 공부</button>
+        <button id="btn-mode-quiz" class="btn btn-yellow">✏️ 구구단 퀴즈</button>
+      </div>
+      <button id="btn-toggle-sound" class="btn btn-audio active">🔊</button>
+    </div>
+
+    <!-- 콘텐츠 레이아웃 -->
+    <main class="content-area">
+
+      <!-- 1. 홈 화면 (대시보드) -->
+      <div id="home-view" class="view-panel">
+        <div class="mascot-intro">
+          <!-- 마스코트 SVG -->
+          <div id="main-mascot" class="mascot-container">
+            <svg viewBox="0 0 100 100" class="gugu-character" width="100%" height="100%">
+              <!-- 몸체 (구구 젤리) -->
+              <path d="M50 15 C25 15 15 50 15 70 C15 85 30 92 50 92 C70 92 85 85 85 70 C85 50 75 15 50 15 Z" fill="#98F5E1" stroke="#38BDF8" stroke-width="4" class="gugu-face"/>
+              <!-- 볼터치 -->
+              <ellipse cx="32" cy="73" rx="6" ry="4" fill="#FFB3C1" opacity="0.8" class="gugu-face"/>
+              <ellipse cx="68" cy="73" rx="6" ry="4" fill="#FFB3C1" opacity="0.8" class="gugu-face"/>
+              <!-- 눈 (Normal) -->
+              <g class="gugu-eyes-normal gugu-face">
+                <circle cx="42" cy="62" r="5" fill="#333"/>
+                <circle cx="40" cy="60" r="1.5" fill="#FFF"/>
+                <circle cx="58" cy="62" r="5" fill="#333"/>
+                <circle cx="56" cy="60" r="1.5" fill="#FFF"/>
+              </g>
+              <!-- 눈 (Happy) -->
+              <g class="gugu-eyes-happy gugu-face">
+                <path d="M36 64 Q42 57 48 64" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+                <path d="M52 64 Q58 57 64 64" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <!-- 눈 (Sad) -->
+              <g class="gugu-eyes-sad gugu-face">
+                <path d="M37 60 L45 66 M45 60 L37 66" fill="none" stroke="#555" stroke-width="4" stroke-linecap="round"/>
+                <path d="M55 60 L63 66 M63 60 L55 66" fill="none" stroke="#555" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <!-- 입 -->
+              <path d="M46 72 Q50 76 54 72" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" class="gugu-face"/>
+              <!-- 팔 -->
+              <g class="gugu-hands">
+                <path d="M16 68 Q6 60 10 52" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M84 68 Q94 60 90 52" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <!-- 대화 상자 -->
+          <div class="speech-bubble" id="mascot-speech">
+            구구단 놀이 나랑 같이 할래?
+          </div>
+        </div>
+
+        <!-- 단 선택 그리드 -->
+        <h2 style="font-size: 1.8rem; color: #4A4E69; text-align: center; margin-top: 10px;">👇 배우고 싶은 단을 골라보세요!</h2>
+        <div class="dan-grid" id="dan-cards-grid">
+          <!-- JS로 동적 생성 -->
+        </div>
+
+        <button id="btn-home-start-quiz" class="btn btn-blue" style="font-size: 1.5rem; padding: 15px 30px; margin-top: 20px;">
+          ✏️ 섞어서 퀴즈 풀기 (전체 단)
+        </button>
+      </div>
+
+      <!-- 2. 학습 모드 화면 -->
+      <div id="learn-view" class="view-panel" style="display: none;">
+        <!-- 왼쪽: 구구단 식 리스트 -->
+        <div class="learn-table-container">
+          <h2 class="table-title" id="learn-dan-title">🎒 알록달록 2단 공부방</h2>
+          <div id="learn-rows-container">
+            <!-- JS로 동적 생성 -->
+          </div>
+        </div>
+
+        <!-- 오른쪽: 시각화 도우미 -->
+        <div class="visual-helper-container">
+          <h3 class="helper-header">💡 그림으로 이해하는 곱셈</h3>
+          <div class="grid-display" id="visual-grid">
+            <!-- 동적으로 과일들이 채워짐 -->
+          </div>
+          <div class="vis-text-summary" id="visual-summary">
+            <!-- 설명 텍스트 -->
+          </div>
+          <button id="btn-go-quiz-from-learn" class="btn btn-green" style="width: 100%; margin-top: 15px; justify-content: center;">
+            ✏️ 이 단으로 퀴즈 도전하기!
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 퀴즈 화면 -->
+      <div id="quiz-view" class="view-panel" style="display: none;">
+        <div class="quiz-header">
+          <div class="score-text" id="quiz-score">점수: 0점</div>
+          <div class="combo-container" id="quiz-combo" style="display: none;">🔥 1 콤보!</div>
+          <div class="mascot-quiz-helper">
+            <svg viewBox="0 0 100 100" class="gugu-character" width="100%" height="100%">
+              <path d="M50 15 C25 15 15 50 15 70 C15 85 30 92 50 92 C70 92 85 85 85 70 C85 50 75 15 50 15 Z" fill="#98F5E1" stroke="#38BDF8" stroke-width="4" class="gugu-face"/>
+              <ellipse cx="32" cy="73" rx="6" ry="4" fill="#FFB3C1" opacity="0.8" class="gugu-face"/>
+              <ellipse cx="68" cy="73" rx="6" ry="4" fill="#FFB3C1" opacity="0.8" class="gugu-face"/>
+              <g class="gugu-eyes-normal gugu-face">
+                <circle cx="42" cy="62" r="5" fill="#333"/>
+                <circle cx="58" cy="62" r="5" fill="#333"/>
+              </g>
+              <g class="gugu-eyes-happy gugu-face">
+                <path d="M36 64 Q42 57 48 64" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+                <path d="M52 64 Q58 57 64 64" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <g class="gugu-eyes-sad gugu-face">
+                <path d="M37 60 L45 66 M45 60 L37 66" fill="none" stroke="#555" stroke-width="4" stroke-linecap="round"/>
+                <path d="M55 60 L63 66 M63 60 L55 66" fill="none" stroke="#555" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <path d="M46 72 Q50 76 54 72" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" class="gugu-face"/>
+              <g class="gugu-hands">
+                <path d="M16 68 Q6 60 10 52" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+                <path d="M84 68 Q94 60 90 52" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+          <div style="font-family: var(--handwriting-font); font-size: 1.2rem; color: #555;" id="mascot-quiz-speech">
+            답이 적힌 풍선을 팡! 터뜨려줘!
+          </div>
+        </div>
+
+        <!-- 문제 진행바 -->
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="quiz-progress"></div>
+        </div>
+
+        <!-- 문제 보드 -->
+        <div class="quiz-card">
+          <div style="font-size: 1.2rem; color: #A5A58D;">문제</div>
+          <div class="quiz-question" id="question-text">3 &times; 4 = ?</div>
+          
+          <!-- 정답 피드백 도장 오버레이 -->
+          <div class="feedback-overlay" id="feedback-overlay">
+            <div class="stamp-effect" id="stamp-feedback">정답!</div>
+          </div>
+        </div>
+
+        <!-- 보기 (객관식) -->
+        <div class="quiz-options" id="quiz-options-container">
+          <!-- 4개의 풍선형 보기 생성 -->
+        </div>
+      </div>
+
+      <!-- 4. 결과 화면 -->
+      <div id="result-view" class="view-panel" style="display: none;">
+        <div class="result-card">
+          <!-- 참 잘했어요 스탬프 컨테이너 -->
+          <div class="result-stamp-container" id="result-stamp-box">
+            <div class="excellent-stamp"></div>
+          </div>
+          
+          <h2 style="font-size: 2.2rem; color: #2F3E46;">시험 끝! 🥳</h2>
+          <div class="score-highlight" id="final-score">100점</div>
+          <p class="result-comment" id="final-comment">🎖️ 와! 구구단 왕이 나타났다! 백점 만점에 백점! 🎖️</p>
+          
+          <!-- 오답 리스트 -->
+          <div style="text-align: left; margin-bottom: 20px;">
+            <h3 style="font-size: 1.2rem; color: #666; margin-bottom: 8px;">📖 틀린 문제 복습하기</h3>
+            <div id="wrong-answers-log" style="max-height: 150px; overflow-y: auto;">
+              <!-- 오답 로그 목록 -->
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; width: 100%;">
+            <button id="btn-restart-quiz" class="btn btn-pink" style="flex: 1; justify-content: center;">🔄 다시 도전</button>
+            <button id="btn-go-home" class="btn btn-yellow" style="flex: 1; justify-content: center;">🏠 처음으로</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer>
+      만든이: Antigravity AI | 구구랑 같이 재미있는 곱셈 놀이해요! ✨
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
